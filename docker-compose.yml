@@ -1,0 +1,39 @@
+name: ministral-vpn
+
+services:
+  ollama:
+    image: "ollama/ollama:${OLLAMA_DOCKER_TAG:-latest}"
+    restart: unless-stopped
+    environment:
+      OLLAMA_HOST: "0.0.0.0:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  open-webui:
+    image: "ghcr.io/open-webui/open-webui:${WEBUI_DOCKER_TAG:-main}"
+    restart: unless-stopped
+    depends_on:
+      - ollama
+    ports:
+      - "${OPEN_WEBUI_HOST:-127.0.0.1}:${OPEN_WEBUI_PORT:-3000}:8080"
+    environment:
+      OLLAMA_BASE_URL: "http://ollama:11434"
+      WEBUI_AUTH: "True"
+      ENABLE_SIGNUP: "False"
+      ENABLE_PERSISTENT_CONFIG: "False"
+      WEBUI_SECRET_KEY: "${WEBUI_SECRET_KEY:?Set WEBUI_SECRET_KEY in .env}"
+      WEBUI_ADMIN_EMAIL: "${WEBUI_ADMIN_EMAIL:?Set WEBUI_ADMIN_EMAIL in .env}"
+      WEBUI_ADMIN_PASSWORD: "${WEBUI_ADMIN_PASSWORD:?Set WEBUI_ADMIN_PASSWORD in .env}"
+      WEBUI_ADMIN_NAME: "${WEBUI_ADMIN_NAME:-Admin}"
+      ENABLE_WEB_SEARCH: "True"
+      WEB_SEARCH_ENGINE: "duckduckgo"
+      WEB_SEARCH_RESULT_COUNT: "3"
+      BYPASS_WEB_SEARCH_EMBEDDING_AND_RETRIEVAL: "True"
+      BYPASS_WEB_SEARCH_WEB_LOADER: "True"
+      ENABLE_VERSION_UPDATE_CHECK: "False"
+    volumes:
+      - open_webui_data:/app/backend/data
+
+volumes:
+  ollama_data:
+  open_webui_data:
